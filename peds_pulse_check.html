@@ -1,0 +1,805 @@
+<style>
+  :root{
+    --bg:#08161F;
+    --panel:#0E2530;
+    --panel-alt:#123140;
+    --line:#1C3D4A;
+    --teal:#17E9B3;
+    --blue:#3DA5FF;
+    --amber:#FFB13D;
+    --red:#FF5C6C;
+    --text:#EAF6F3;
+    --text-dim:#7FA8A0;
+    --mono:'IBM Plex Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;
+    --sans:'Poppins','Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  .ppc-root{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100%;
+    width:100%;
+    border-radius:16px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-height:640px;
+  }
+  .ppc-ekg{
+    width:100%;
+    height:46px;
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+    position:relative;
+    flex-shrink:0;
+  }
+  .ppc-ekg svg{position:absolute;top:0;left:0;height:100%;}
+  .ppc-ekg-path{
+    fill:none;
+    stroke:var(--teal);
+    stroke-width:2;
+    filter:drop-shadow(0 0 4px var(--teal));
+  }
+  .ppc-body{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:28px 20px;
+    gap:18px;
+    text-align:center;
+  }
+  .ppc-eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--teal);
+  }
+  .ppc-title{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:32px;
+    letter-spacing:-.01em;
+    margin:0;
+  }
+  .ppc-sub{
+    color:var(--text-dim);
+    font-size:14px;
+    max-width:360px;
+    line-height:1.5;
+  }
+  .ppc-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .ppc-btn{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:15px;
+    color:var(--bg);
+    background:var(--teal);
+    border:none;
+    border-radius:10px;
+    padding:14px 26px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow:0 0 0 rgba(23,233,179,0);
+  }
+  .ppc-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(23,233,179,.25);}
+  .ppc-btn:disabled{background:var(--line);color:var(--text-dim);cursor:not-allowed;transform:none;box-shadow:none;}
+  .ppc-btn.alt{background:transparent;color:var(--text);border:1px solid var(--line);}
+  .ppc-btn.alt:hover{border-color:var(--teal);box-shadow:none;}
+  .ppc-btn.danger{background:var(--red);color:var(--bg);}
+  .ppc-input{
+    font-family:var(--mono);
+    font-size:18px;
+    letter-spacing:.08em;
+    text-align:center;
+    background:var(--panel-alt);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:12px 16px;
+    width:220px;
+    outline:none;
+  }
+  .ppc-input:focus{border-color:var(--teal);}
+  .ppc-input::placeholder{color:var(--text-dim);}
+  .ppc-code{
+    font-family:var(--mono);
+    font-size:56px;
+    font-weight:700;
+    letter-spacing:.12em;
+    color:var(--teal);
+    text-shadow:0 0 18px rgba(23,233,179,.35);
+    line-height:1;
+  }
+  .ppc-code-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--text-dim);text-transform:uppercase;}
+  .ppc-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:480px;}
+  .ppc-chip{
+    background:var(--panel-alt);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:13px;
+    color:var(--text);
+  }
+  .ppc-timer{
+    font-family:var(--mono);
+    font-size:44px;
+    font-weight:700;
+    color:var(--amber);
+    line-height:1;
+  }
+  .ppc-timer.low{color:var(--red);}
+  .ppc-qtext{
+    font-size:22px;
+    font-weight:600;
+    max-width:560px;
+    line-height:1.4;
+  }
+  .ppc-qmeta{font-family:var(--mono);font-size:12px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+  .ppc-options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    width:100%;
+    max-width:520px;
+  }
+  @media (max-width:420px){.ppc-options{grid-template-columns:1fr;}}
+  .ppc-opt{
+    border:none;
+    border-radius:12px;
+    padding:16px 14px;
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:15px;
+    color:#08161F;
+    cursor:pointer;
+    text-align:left;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    transition:transform .1s ease, filter .1s ease;
+  }
+  .ppc-opt:hover{transform:translateY(-2px);}
+  .ppc-opt:disabled{cursor:default;opacity:.55;transform:none;}
+  .ppc-opt-shape{
+    width:22px;height:22px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;font-size:13px;
+    background:rgba(8,22,31,.2);border-radius:6px;
+  }
+  .ppc-opt.a{background:var(--red);}
+  .ppc-opt.b{background:var(--blue);}
+  .ppc-opt.c{background:var(--amber);}
+  .ppc-opt.d{background:var(--teal);}
+  .ppc-opt.dim{filter:grayscale(.5) brightness(.6);}
+  .ppc-opt.correct{outline:3px solid #fff; box-shadow:0 0 20px rgba(255,255,255,.5);}
+  .ppc-bars{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;}
+  .ppc-bar-row{display:flex;align-items:center;gap:10px;}
+  .ppc-bar-label{width:34px;font-family:var(--mono);font-weight:700;font-size:13px;flex-shrink:0;}
+  .ppc-bar-track{flex:1;background:var(--panel-alt);border-radius:8px;height:26px;overflow:hidden;position:relative;border:1px solid var(--line);}
+  .ppc-bar-fill{height:100%;border-radius:8px;transition:width .5s ease;}
+  .ppc-bar-count{font-family:var(--mono);font-size:12px;color:var(--text-dim);width:26px;text-align:right;flex-shrink:0;}
+  .ppc-result-badge{
+    font-family:var(--mono);
+    font-size:20px;
+    font-weight:700;
+    padding:10px 20px;
+    border-radius:10px;
+  }
+  .ppc-result-badge.correct{background:rgba(23,233,179,.15);color:var(--teal);border:1px solid var(--teal);}
+  .ppc-result-badge.wrong{background:rgba(255,92,108,.15);color:var(--red);border:1px solid var(--red);}
+  .ppc-rationale{
+    background:var(--panel-alt);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 18px;
+    font-size:13px;
+    color:var(--text-dim);
+    max-width:480px;
+    line-height:1.5;
+    text-align:left;
+  }
+  .ppc-rationale b{color:var(--text);}
+  .ppc-lb{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;}
+  .ppc-lb-row{
+    display:flex;align-items:center;gap:12px;
+    background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;
+    padding:10px 16px;
+  }
+  .ppc-lb-row.me{border-color:var(--teal);}
+  .ppc-lb-rank{font-family:var(--mono);font-weight:700;color:var(--text-dim);width:24px;}
+  .ppc-lb-name{flex:1;text-align:left;font-weight:600;font-size:14px;}
+  .ppc-lb-score{font-family:var(--mono);font-weight:700;color:var(--teal);}
+  .ppc-footer-note{font-size:11px;color:var(--text-dim);position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:var(--mono);letter-spacing:.05em;}
+  .ppc-progress{font-family:var(--mono);font-size:12px;color:var(--text-dim);letter-spacing:.1em;}
+  .ppc-error{color:var(--red);font-size:13px;font-family:var(--mono);}
+  .ppc-spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--teal);animation:ppc-spin 1s linear infinite;}
+  @keyframes ppc-spin{to{transform:rotate(360deg);}}
+</style>
+
+<div class="ppc-root" id="ppcRoot">
+  <div class="ppc-ekg"><svg id="ppcEkgSvg" viewBox="0 0 400 46" preserveAspectRatio="none"><path class="ppc-ekg-path" id="ppcEkgPath" d=""/></svg></div>
+  <div class="ppc-body" id="ppcBody"></div>
+</div>
+
+<script>
+(function(){
+
+// ---------- Question bank ----------
+const QUESTIONS = [
+  {cat:"Foundations", q:"Which parenting style sets rules with explanations and is considered the healthiest balance?", opts:["Authoritarian","Permissive","Authoritative","Uninvolved"], correct:2, why:"Authoritative parenting pairs clear limits with reasoning — the 'gold standard' balance between control and warmth."},
+  {cat:"Foundations", q:"What is the #1 leading cause of infant death?", opts:["SIDS","Congenital anomalies","Unintentional injury","Infection"], correct:1, why:"Congenital anomalies top the list, followed by SIDS and unintentional injury (CSU)."},
+  {cat:"Communication", q:"Which practice is NEVER appropriate when a family speaks another language?", opts:["Use a professional interpreter","Use the child as interpreter","Give anticipatory guidance","Speak slowly and clearly"], correct:1, why:"Never use a child as interpreter — this is a classic NCLEX distractor."},
+  {cat:"Vitals", q:"What is the minimum acceptable pulse oximetry reading in a pediatric patient?", opts:["90%","92%","94%","96%"], correct:2, why:"94% or greater is the peds vitals rule — a frequently recycled number."},
+  {cat:"Vitals", q:"Tympanic thermometers should NOT be used under what age?", opts:["6 months","1 year","2 years","3 years"], correct:1, why:"Tympanic thermometers are unreliable and not recommended under age 1."},
+  {cat:"Physical Exam", q:"The posterior fontanel typically closes by what age?", opts:["2 months","6 months","12 months","18 months"], correct:0, why:"Posterior is Prompt — closes around 2 months. Anterior takes A while (12-18 months)."},
+  {cat:"Physical Exam", q:"The anterior fontanel typically closes within what age range?", opts:["2-3 months","6-8 months","12-18 months","24 months"], correct:2, why:"Anterior fontanel closure is 12-18 months, well after the posterior fontanel."},
+  {cat:"Pain", q:"Which pain scale is appropriate for a 4-year-old preschooler?", opts:["NIPS","FLACC","Wong-Baker FACES","Numeric Scale"], correct:2, why:"Preschoolers see FACES — Wong-Baker FACES applies from age 3 up."},
+  {cat:"Pain", q:"The FLACC pain scale is used for what age range?", opts:["23-40 weeks (NICU)","2 months to 7 years","3 years and up","5 years and up"], correct:1, why:"FLACC (Face, Legs, Activity, Cry, Consolability) spans 2 months to 7 years."},
+  {cat:"Pain", q:"Which medication routes should be AVOIDED for pediatric pain control?", opts:["Oral and IV","IM and intranasal","Rectal and topical","Subcutaneous and oral"], correct:1, why:"No IM or intranasal routes for pediatric pain meds — both cause unnecessary pain/distress."},
+  {cat:"Pain", q:"How long should lidocaine gel sit before a procedure?", opts:["15 minutes","30 minutes","60 minutes","90 minutes"], correct:2, why:"Lidocaine gel needs a full 60-minute dwell time to be effective."},
+  {cat:"Development", q:"Per Piaget, a toddler is transitioning from which stage to which?", opts:["Preoperational to Concrete Operational","Sensorimotor to Preoperational","Concrete to Formal Operational","Formal Operational only"], correct:1, why:"Toddlers move from Sensorimotor into early Preoperational thinking."},
+  {cat:"Development", q:"Erikson's psychosocial task for the toddler stage is:", opts:["Trust vs. Mistrust","Autonomy vs. Shame/Doubt","Initiative vs. Guilt","Industry vs. Inferiority"], correct:1, why:"Toddlers say 'NO! Me do it!' — Autonomy vs. Shame/Doubt."},
+  {cat:"Development", q:"Age 7 marks a stage transition point for which two theorists at once?", opts:["Piaget & Erikson","Erikson & Kohlberg","Piaget & Kohlberg","Freud & Piaget"], correct:2, why:"Age 7 is the hinge point for both Piaget (Preop to Concrete Op) and Kohlberg (Preconventional to Conventional)."},
+  {cat:"Development", q:"Which primitive reflex disappears LAST?", opts:["Moro (startle)","Palmar grasp","Plantar grasp","Babinski"], correct:3, why:"Babinski lingers until about 1 year, after Moro, palmar grasp, and tonic neck fade at 4 months and plantar grasp at 8 months."},
+  {cat:"Development", q:"By what age does birth weight typically triple?", opts:["5-6 months","9 months","12 months","18 months"], correct:2, why:"Weight doubles by 5-6 months and triples by 12 months."},
+  {cat:"Safety", q:"What is the max recommended bathwater temperature for a child?", opts:["100°F","110°F","120°F","130°F"], correct:2, why:"120°F max — pair this with 'rear-facing until age 2' as the '120 and 2' safety mnemonic."},
+  {cat:"Safety", q:"Children should remain rear-facing in a car seat until at least what age?", opts:["1 year","2 years","3 years","4 years"], correct:1, why:"Rear-facing until age 2, and never in front of an active airbag."},
+  {cat:"Safety", q:"What should be done FIRST if a toddler ingests an unknown substance?", opts:["Induce vomiting","Give activated charcoal","Call Poison Control","Rush to the ER with no call"], correct:2, why:"Call 1-800-222-1222 before any intervention — gastric decontamination is never automatic."},
+  {cat:"Safety", q:"The antidote for acetaminophen (Tylenol) overdose is:", opts:["Naloxone","Acetylcysteine (NAC)","Flumazenil","Activated charcoal alone"], correct:1, why:"NAC saves the liver from the Tylenol attack — monitor AST/ALT."},
+  {cat:"Ears", q:"Pain with movement of the pinna/tragus and a normal-appearing tympanic membrane describes:", opts:["Otitis media","Otitis externa","Mastoiditis","Eustachian dysfunction"], correct:1, why:"Otitis externa hurts when you touch the outer ear; otitis media shows a red, bulging TM instead."},
+  {cat:"Cognitive/Sensory", q:"Which condition is the #1 genetic cause of cognitive impairment?", opts:["Fragile X syndrome","Down syndrome","Autism spectrum disorder","Cerebral palsy"], correct:1, why:"Down is #1, Fragile X is #2 for genetic causes of cognitive impairment."},
+  {cat:"Cognitive/Sensory", q:"Fragile X syndrome most commonly affects which group, at what rate?", opts:["Females, 1:5,000","Males, 1:7,000","Both equally, 1:1,000","Males, 1:20,000"], correct:1, why:"Fragile X affects males at roughly 1:7,000 and is the most common inherited cause of cognitive impairment."},
+  {cat:"Mental Health", q:"SSRIs used for adolescent depression typically peak in effect within:", opts:["1 week","2-4 weeks","6-8 weeks","3 months"], correct:1, why:"The 2-4 week peak-effect lag is a critical suicide-risk education window for the family."},
+  {cat:"Mental Health", q:"A classic vital sign finding in adolescent anorexia nervosa is:", opts:["Hypertension","Tachycardia","Sinus bradycardia","Fever"], correct:2, why:"Sinus bradycardia (not hypertension) is the classic anorexia vital sign finding, along with hypotension and hypothermia."},
+  {cat:"Respiratory", q:"In an asthma action plan, the 'yellow zone' means:", opts:["Continue the current plan","Use rescue medication","Go to the ER","Discontinue all medications"], correct:1, why:"Green = continue plan, Yellow = use rescue med, Red = ER."},
+  {cat:"Respiratory", q:"Before using a metered-dose inhaler, the canister should be shaken how many times?", opts:["1-2 times","5-6 times","10 times","No shaking needed"], correct:1, why:"Shake 5-6 times, hold 3-4cm from the mouth, hold breath 5-10 seconds."},
+  {cat:"Respiratory", q:"Which finding signals a MEDICAL EMERGENCY (epiglottitis) rather than classic croup?", opts:["Barking cough","Inspiratory stridor","Drooling with a silent chest and tripod position","Low-grade fever"], correct:2, why:"Croup barks, epiglottitis is silent — drooling, tripod positioning, and no sound mean impending airway obstruction."},
+  {cat:"Respiratory", q:"After a tonsillectomy, which finding is a RED FLAG for bleeding?", opts:["Mild sore throat","Frequent swallowing","Drinking ice chips well","Mild ear discomfort"], correct:1, why:"Frequent swallowing suggests occult bleeding — check the throat immediately."},
+  {cat:"Respiratory", q:"Cystic fibrosis nutrition management calls for:", opts:["A low-fat, low-calorie diet","A high-fat, high-calorie diet with enzyme replacement","A standard diet with no supplementation","Fluid restriction"], correct:1, why:"Feed hard, clear the lungs harder — high-fat/high-cal diet plus PERT with every meal and snack."},
+  {cat:"Immunizations", q:"The recommended IM injection site for children under 3 is:", opts:["Deltoid","Ventrogluteal","Vastus lateralis","Dorsogluteal"], correct:2, why:"Vastus lateralis is the go-to injection site for children under 3."},
+  {cat:"Immunizations", q:"Live vaccines like MMR and varicella should be withheld in a child who is:", opts:["Afebrile","On chronic steroids or immunosuppressed","Breastfed","Formula-fed"], correct:1, why:"Steroids stop live shots — live vaccines are contraindicated during immunosuppression."},
+  {cat:"Immunizations", q:"A yeast allergy is a contraindication for which vaccine(s)?", opts:["MMR","Hepatitis A/B","Varicella","Influenza"], correct:1, why:"Yeast yells at Hep — a yeast allergy blocks Hepatitis A/B vaccination."},
+  {cat:"Isolation", q:"Varicella (chickenpox) requires which type of isolation?", opts:["Contact", "Droplet","Airborne","Standard only"], correct:2, why:"Varicella, measles, and TB all require airborne precautions."},
+  {cat:"Nutrition", q:"Cow's milk and honey should both be withheld until what age?", opts:["6 months","9 months","1 year","18 months"], correct:2, why:"No Honey, No Cow's milk before age 1 — honey risks botulism, milk isn't nutritionally appropriate yet."},
+  {cat:"Foundations", q:"What percentage of children with a college-educated parent earn at least a bachelor's degree, per SDOH data?", opts:["26%","50%","65%","80%"], correct:3, why:"80% vs. just 26% without that influence — a stark illustration of education as a social determinant of health."},
+  {cat:"Physical Exam", q:"After 36 months, which measurement is DROPPED from routine growth tracking?", opts:["Weight","Standing height","Head circumference","BMI"], correct:2, why:"Head circumference is tracked birth-36 months; after that, height/weight/BMI take over."},
+  {cat:"Communication", q:"Pediatric physical assessment should generally be sequenced from:", opts:["Head-to-toe, always","Least invasive/distressing to most invasive","Most invasive first, to get it over with","Random order for distraction"], correct:1, why:"Unlike the strict adult head-to-toe approach, peds exams move least-invasive to most-invasive to minimize distress."},
+  {cat:"Physical Exam", q:"Low-set ears (below the outer canthus of the eyes) in an infant may indicate:", opts:["A normal variant, no concern","A possible genetic anomaly","Hearing loss only","Nothing significant"], correct:1, why:"Ears should align with the outer canthus of the eyes — low-set ears warrant further genetic workup."},
+  {cat:"Development", q:"Object permanence typically develops around what age?", opts:["4 months","9-10 months","18 months","2 years"], correct:1, why:"Object permanence emerges at 9-10 months, within Piaget's Sensorimotor stage (birth-24 months)."},
+  {cat:"Skin", q:"Seborrheic dermatitis (cradle cap) is best managed with:", opts:["Steroid cream only","Frequent shampooing","Strict avoidance of washing the area","Antibiotic ointment"], correct:1, why:"Cradle cap responds to frequent shampooing — 'wash it' is the management pearl for seborrheic dermatitis."},
+  {cat:"Safety", q:"Which of the following is a known SIDS risk factor?", opts:["Back sleeping","Firm mattress","Prone (stomach) sleeping","Room sharing without bed sharing"], correct:2, why:"Prone sleeping, maternal smoking, co-sleeping, and soft bedding are SIDS risk factors — Safe to Sleep means back, firm, no loose bedding."},
+  {cat:"Safety", q:"BRUE is the newer term that has largely replaced which older term?", opts:["SIDS","ALTE","RSV","Croup"], correct:1, why:"BRUE (Brief Resolved Unexplained Event) replaced the older ALTE (Apparent Life-Threatening Event) terminology."},
+  {cat:"Safety", q:"The Broselow tape is used for:", opts:["Measuring blood pressure cuffs only","Rapid pediatric medication/equipment sizing by length","Determining the vaccine schedule","Assessing developmental milestones"], correct:1, why:"The color-coded, water-resistant Broselow tape sizes meds and equipment fast in emergencies, based on length."},
+  {cat:"Development", q:"A child's first oral health exam should occur by:", opts:["3 months","6 months","12 months","2 years"], correct:1, why:"First dental exam by 6 months — parents brush teeth and watch for early childhood caries from there."},
+  {cat:"Safety", q:"What is the MOST COMMON form of child maltreatment?", opts:["Physical abuse","Sexual abuse","Neglect","Munchausen by proxy"], correct:2, why:"Neglect (physical or emotional) is the most common form of child maltreatment — document everything, watch for mismatched histories."},
+  {cat:"Development", q:"By what age does a child typically understand that death is real and permanent?", opts:["Age 5","Age 7","Age 9","Age 12"], correct:2, why:"By age 9, most children grasp that death is real, permanent, and universal."},
+  {cat:"Development", q:"In females, menarche typically occurs about how long after thelarche (breast bud development) begins?", opts:["6 months","1 year","2 years","3 years"], correct:2, why:"Thelarche and adrenarche start together, and menarche follows roughly 2 years later."},
+  {cat:"Respiratory", q:"For a choking INFANT with a foreign body airway obstruction, the correct maneuver is:", opts:["Abdominal thrusts (Heimlich)","Back blows plus chest thrusts","Blind finger sweep","Encourage forceful coughing only, no other action"], correct:1, why:"Infants get back blows and chest thrusts; older children get subdiaphragmatic abdominal thrusts instead."},
+  {cat:"Chronic Illness", q:"In the family coping stages for a child's chronic diagnosis, which stage comes FIRST?", opts:["Reintegration & Acknowledgment","Adjustment","Shock & Denial","Acceptance without grief"], correct:2, why:"Shock and Denial is the first stage of family adjustment, followed by Adjustment, then Reintegration & Acknowledgment — the same arc as grief."}
+];
+
+const TIME_LIMIT_MS = 20000;
+
+// ---------- Storage helpers (no-login backend: kvdb.io) ----------
+// Each game session gets its own private kvdb.io bucket, created on demand
+// by the host's browser. No Claude account, no sign-in, no API key needed.
+const KV_BASE = "https://kvdb.io";
+
+function kvUrl(bucket, key){ return KV_BASE + "/" + bucket + "/" + encodeURIComponent(key); }
+
+async function createBucket(){
+  const res = await fetch(KV_BASE + "/", {
+    method: "POST",
+    headers: {"Content-Type":"application/x-www-form-urlencoded"},
+    body: "email=" + encodeURIComponent("study-"+Date.now()+"@pedspulsecheck.local")
+  });
+  if(!res.ok) throw new Error("bucket create failed");
+  const id = (await res.text()).trim();
+  if(!id) throw new Error("no bucket id returned");
+  return id;
+}
+
+async function safeGet(bucket, key){
+  try{
+    const res = await fetch(kvUrl(bucket, key), {cache:"no-store"});
+    if(res.status === 404) return null;
+    if(!res.ok) return null;
+    return await res.text();
+  }catch(e){ return null; }
+}
+async function getJSON(bucket, key, fallback){
+  const v = await safeGet(bucket, key);
+  if(!v) return fallback;
+  try{ return JSON.parse(v); }catch(e){ return fallback; }
+}
+async function setJSON(bucket, key, obj){
+  try{
+    await fetch(kvUrl(bucket, key), { method:"POST", body: JSON.stringify(obj) });
+  }catch(e){ /* ignore */ }
+}
+async function mergeWrite(bucket, key, updater){
+  const current = await getJSON(bucket, key, {});
+  const next = updater(current || {});
+  await setJSON(bucket, key, next);
+  return next;
+}
+
+const META_KEY = "meta";
+const PLAYERS_KEY = "players";
+function answersKeyName(idx){ return "answers:"+idx; }
+
+function genPlayerId(){ return Math.random().toString(36).slice(2,10); }
+
+function hashGameId(){
+  const m = /[#&]g=([^&]+)/.exec(window.location.hash);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function setHashGameId(id){
+  history.replaceState(null, "", window.location.pathname + window.location.search + "#g=" + id);
+}
+function inviteLink(id){
+  const base = window.location.href.split("#")[0];
+  return base + "#g=" + id;
+}
+
+// ---------- App state ----------
+let state = { screen:'landing' };
+let pollTimer = null;
+let localTimerTick = null;
+
+function stopPolling(){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer=null; }
+  if(localTimerTick){ clearInterval(localTimerTick); localTimerTick=null; }
+}
+
+const root = document.getElementById('ppcBody');
+const ekgPath = document.getElementById('ppcEkgPath');
+
+// ---------- EKG animation ----------
+let ekgPhase = 0;
+let ekgSpeed = 1;
+function drawEkg(){
+  ekgPhase += 0.12*ekgSpeed;
+  let d = "M0,23 ";
+  const w = 400, mid=23;
+  for(let x=0; x<=w; x+=4){
+    const t = (x + ekgPhase*14) % 80;
+    let y = mid;
+    if(t>34 && t<38) y = mid - 4;
+    else if(t>=38 && t<40) y = mid + 16;
+    else if(t>=40 && t<42) y = mid - 20;
+    else if(t>=42 && t<45) y = mid + 8;
+    else if(t>=45 && t<48) y = mid;
+    d += "L"+x+","+y+" ";
+  }
+  ekgPath.setAttribute('d', d);
+  requestAnimationFrame(drawEkg);
+}
+requestAnimationFrame(drawEkg);
+
+function fmtTime(ms){
+  const s = Math.max(0, Math.ceil(ms/1000));
+  return s;
+}
+
+// ---------- Renderers ----------
+function render(){
+  const s = state;
+  if(s.screen==='landing') return renderLanding();
+  if(s.screen==='hostLobby') return renderHostLobby();
+  if(s.screen==='hostQuestion') return renderHostQuestion();
+  if(s.screen==='hostReveal') return renderHostReveal();
+  if(s.screen==='hostLeaderboard') return renderLeaderboard(true);
+  if(s.screen==='hostEnd') return renderLeaderboard(true, true);
+  if(s.screen==='joinForm') return renderJoinForm();
+  if(s.screen==='playerLobby') return renderPlayerLobby();
+  if(s.screen==='playerQuestion') return renderPlayerQuestion();
+  if(s.screen==='playerAnswered') return renderPlayerAnswered();
+  if(s.screen==='playerReveal') return renderPlayerReveal();
+  if(s.screen==='playerLeaderboard') return renderLeaderboard(false);
+  if(s.screen==='playerEnd') return renderLeaderboard(false, true);
+}
+
+function renderLanding(){
+  ekgSpeed = 1;
+  root.innerHTML = `
+    <div class="ppc-eyebrow">Group Study · Live Quiz</div>
+    <h1 class="ppc-title">Peds Pulse Check</h1>
+    <div class="ppc-sub">A Kahoot-style round built from your Pediatric Nursing study session plan — ${QUESTIONS.length} questions, full blueprint coverage.</div>
+    <div class="ppc-row">
+      <button class="ppc-btn" id="btnHost">Host a Game</button>
+      <button class="ppc-btn alt" id="btnJoin">Join a Game</button>
+    </div>
+    <div class="ppc-sub" style="font-size:11px;">Host projects/shares their screen. Everyone else joins from their own phone with the code shown.</div>
+  `;
+  document.getElementById('btnHost').onclick = startHostFlow;
+  document.getElementById('btnJoin').onclick = ()=>{ state={screen:'joinForm'}; render(); };
+}
+
+async function startHostFlow(){
+  root.innerHTML = `<div class="ppc-spinner"></div><div class="ppc-sub">Setting up your room…</div>`;
+  let code;
+  try{
+    code = await createBucket();
+  }catch(e){
+    root.innerHTML = `<div class="ppc-error">Couldn't reach the storage service. Check your internet connection and try again.</div><div class="ppc-row"><button class="ppc-btn alt" id="btnRetry">Try Again</button></div>`;
+    document.getElementById('btnRetry').onclick = startHostFlow;
+    return;
+  }
+  setHashGameId(code);
+  state = { screen:'hostLobby', code, isHost:true, currentIndex:-1 };
+  await setJSON(code, META_KEY, {phase:'lobby', currentIndex:-1, questionStartedAt:0, total:QUESTIONS.length});
+  await setJSON(code, PLAYERS_KEY, {});
+  render();
+  stopPolling();
+  pollTimer = setInterval(pollHostLobby, 1200);
+}
+
+async function pollHostLobby(){
+  if(state.screen!=='hostLobby') return;
+  const players = await getJSON(state.code, PLAYERS_KEY, {});
+  state.players = players;
+  renderHostLobby();
+}
+
+function renderHostLobby(){
+  ekgSpeed = 1;
+  const players = state.players || {};
+  const names = Object.values(players).map(p=>p.name);
+  const link = inviteLink(state.code);
+  root.innerHTML = `
+    <div class="ppc-code-label">Invite Link — send this to your group</div>
+    <div class="ppc-sub" style="font-family:var(--mono);font-size:13px;word-break:break-all;max-width:480px;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:10px 14px;">${escapeHtml(link)}</div>
+    <div class="ppc-row">
+      <button class="ppc-btn" id="btnCopy">Copy Invite Link</button>
+    </div>
+    <div class="ppc-sub" style="font-size:11px;">No sign-in needed — anyone who taps this link can join straight away.</div>
+    <div class="ppc-chips" id="chipWrap">${names.length? names.map(n=>`<span class="ppc-chip">${escapeHtml(n)}</span>`).join('') : '<span class="ppc-sub">Waiting for players…</span>'}</div>
+    <div class="ppc-progress">${names.length} joined</div>
+    <div class="ppc-row">
+      <button class="ppc-btn" id="btnStart" ${names.length? '' : 'disabled'}>Start Game</button>
+    </div>
+  `;
+  document.getElementById('btnStart').onclick = ()=>startQuestion(0);
+  document.getElementById('btnCopy').onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(link);
+      const b = document.getElementById('btnCopy');
+      b.textContent = 'Copied!';
+      setTimeout(()=>{ if(b) b.textContent = 'Copy Invite Link'; }, 1500);
+    }catch(e){ /* clipboard may be unavailable; link is still visible to select manually */ }
+  };
+}
+
+async function startQuestion(idx){
+  stopPolling();
+  const code = state.code;
+  const now = Date.now();
+  await setJSON(code, META_KEY, {phase:'question', currentIndex:idx, questionStartedAt:now, total:QUESTIONS.length});
+  await setJSON(code, answersKeyName(idx), {});
+  state.screen = 'hostQuestion';
+  state.currentIndex = idx;
+  state.questionStartedAt = now;
+  render();
+  pollTimer = setInterval(pollHostQuestion, 900);
+  localTimerTick = setInterval(()=>{ if(state.screen==='hostQuestion') renderHostQuestion(); }, 250);
+}
+
+async function pollHostQuestion(){
+  if(state.screen!=='hostQuestion') return;
+  const answers = await getJSON(state.code, answersKeyName(state.currentIndex), {});
+  const players = await getJSON(state.code, PLAYERS_KEY, {});
+  state.answers = answers;
+  state.players = players;
+  const remaining = TIME_LIMIT_MS - (Date.now() - state.questionStartedAt);
+  if(remaining <= 0){
+    await revealCurrent();
+  }
+}
+
+function renderHostQuestion(){
+  ekgSpeed = 1;
+  const q = QUESTIONS[state.currentIndex];
+  const remaining = TIME_LIMIT_MS - (Date.now() - state.questionStartedAt);
+  const secs = fmtTime(remaining);
+  ekgSpeed = secs<=5 ? 3 : 1;
+  const answered = Object.keys(state.answers||{}).length;
+  const total = Object.keys(state.players||{}).length;
+  const letters=['A','B','C','D'];
+  const classes=['a','b','c','d'];
+  root.innerHTML = `
+    <div class="ppc-progress">QUESTION ${state.currentIndex+1} / ${QUESTIONS.length} · ${escapeHtml(q.cat)}</div>
+    <div class="ppc-timer ${secs<=5?'low':''}">${secs}</div>
+    <div class="ppc-qtext">${escapeHtml(q.q)}</div>
+    <div class="ppc-options">
+      ${q.opts.map((o,i)=>`<div class="ppc-opt ${classes[i]}"><span class="ppc-opt-shape">${letters[i]}</span>${escapeHtml(o)}</div>`).join('')}
+    </div>
+    <div class="ppc-progress">${answered} / ${total} answered</div>
+    <div class="ppc-row">
+      <button class="ppc-btn" id="btnReveal">Reveal Answer</button>
+      <button class="ppc-btn alt danger" id="btnEnd">End Game</button>
+    </div>
+  `;
+  document.getElementById('btnReveal').onclick = revealCurrent;
+  document.getElementById('btnEnd').onclick = endGameNow;
+}
+
+async function revealCurrent(){
+  stopPolling();
+  const code = state.code;
+  const idx = state.currentIndex;
+  const q = QUESTIONS[idx];
+  const answers = await getJSON(code, answersKeyName(idx), {});
+  let players = await getJSON(code, PLAYERS_KEY, {});
+  const startedAt = state.questionStartedAt;
+  Object.keys(answers).forEach(pid=>{
+    const a = answers[pid];
+    if(!players[pid]) return;
+    if(a.choice === q.correct){
+      const used = Math.min(TIME_LIMIT_MS, Math.max(0, a.ms||0));
+      const pts = Math.round(500 + 500*(1 - used/TIME_LIMIT_MS));
+      players[pid].score = (players[pid].score||0) + pts;
+      players[pid].lastPts = pts;
+      players[pid].lastCorrect = true;
+    } else {
+      players[pid].lastPts = 0;
+      players[pid].lastCorrect = false;
+    }
+  });
+  await setJSON(code, PLAYERS_KEY, players);
+  await setJSON(code, META_KEY, {phase:'reveal', currentIndex:idx, questionStartedAt:startedAt, total:QUESTIONS.length});
+  state.answers = answers;
+  state.players = players;
+  state.screen = 'hostReveal';
+  render();
+}
+
+function renderHostReveal(){
+  ekgSpeed = 1;
+  const q = QUESTIONS[state.currentIndex];
+  const answers = state.answers || {};
+  const counts=[0,0,0,0];
+  Object.values(answers).forEach(a=>{ if(a.choice>=0 && a.choice<4) counts[a.choice]++; });
+  const total = Object.values(answers).length || 1;
+  const letters=['A','B','C','D'];
+  const colors=['var(--red)','var(--blue)','var(--amber)','var(--teal)'];
+  const isLast = state.currentIndex === QUESTIONS.length-1;
+  root.innerHTML = `
+    <div class="ppc-progress">CORRECT ANSWER</div>
+    <div class="ppc-qtext">${letters[q.correct]}. ${escapeHtml(q.opts[q.correct])}</div>
+    <div class="ppc-bars">
+      ${counts.map((c,i)=>`
+        <div class="ppc-bar-row">
+          <div class="ppc-bar-label">${letters[i]}${i===q.correct?' ✓':''}</div>
+          <div class="ppc-bar-track"><div class="ppc-bar-fill" style="width:${Math.round(c/total*100)}%;background:${colors[i]};"></div></div>
+          <div class="ppc-bar-count">${c}</div>
+        </div>`).join('')}
+    </div>
+    <div class="ppc-rationale"><b>Why:</b> ${escapeHtml(q.why)}</div>
+    <div class="ppc-row">
+      <button class="ppc-btn" id="btnLb">Show Leaderboard</button>
+      <button class="ppc-btn alt danger" id="btnEnd">End Game</button>
+    </div>
+  `;
+  document.getElementById('btnLb').onclick = ()=>goLeaderboard(isLast);
+  document.getElementById('btnEnd').onclick = endGameNow;
+}
+
+async function goLeaderboard(isLast){
+  const code = state.code;
+  await setJSON(code, META_KEY, {phase: isLast?'end':'leaderboard', currentIndex:state.currentIndex, questionStartedAt:state.questionStartedAt, total:QUESTIONS.length});
+  state.screen = isLast ? 'hostEnd' : 'hostLeaderboard';
+  render();
+}
+
+async function endGameNow(){
+  stopPolling();
+  const code = state.code;
+  const players = await getJSON(code, PLAYERS_KEY, state.players||{});
+  state.players = players;
+  await setJSON(code, META_KEY, {phase:'end', currentIndex:state.currentIndex, questionStartedAt:0, total:QUESTIONS.length});
+  state.screen = state.isHost ? 'hostEnd' : 'playerEnd';
+  render();
+}
+
+function renderLeaderboard(isHost, isEnd){
+  ekgSpeed = 1;
+  const players = state.players || {};
+  const list = Object.entries(players).map(([pid,p])=>({pid, name:p.name, score:p.score||0}));
+  list.sort((a,b)=>b.score-a.score);
+  const top = list.slice(0,8);
+  const myId = state.playerId;
+  root.innerHTML = `
+    <div class="ppc-eyebrow">${isEnd? 'Final Results' : 'Leaderboard'}</div>
+    <h1 class="ppc-title" style="font-size:24px;">${isEnd? 'Nice work!' : 'Standings'}</h1>
+    <div class="ppc-lb">
+      ${top.length? top.map((p,i)=>`
+        <div class="ppc-lb-row ${p.pid===myId?'me':''}">
+          <div class="ppc-lb-rank">${i+1}</div>
+          <div class="ppc-lb-name">${escapeHtml(p.name)}</div>
+          <div class="ppc-lb-score">${p.score}</div>
+        </div>`).join('') : '<div class="ppc-sub">No scores yet.</div>'}
+    </div>
+    ${isHost ? `<div class="ppc-row">
+        ${isEnd ? `<button class="ppc-btn" id="btnNewGame">New Game</button>` :
+        `<button class="ppc-btn" id="btnNext">Next Question</button><button class="ppc-btn alt danger" id="btnEnd">End Game</button>`}
+      </div>` : (isEnd ? '' : `<div class="ppc-sub">Waiting for the host to continue…</div>`)}
+  `;
+  if(isHost){
+    if(isEnd){
+      document.getElementById('btnNewGame').onclick = ()=>{ stopPolling(); history.replaceState(null,"",window.location.pathname+window.location.search); state={screen:'landing'}; render(); };
+    } else {
+      document.getElementById('btnNext').onclick = ()=>startQuestion(state.currentIndex+1);
+      document.getElementById('btnEnd').onclick = endGameNow;
+    }
+  } else if(!isEnd){
+    stopPolling();
+    pollTimer = setInterval(pollPlayer, 1200);
+  } else {
+    stopPolling();
+  }
+}
+
+// ---------- Player flow ----------
+function renderJoinForm(){
+  ekgSpeed = 1;
+  const linkedId = hashGameId();
+  root.innerHTML = `
+    <div class="ppc-eyebrow">Join a Game</div>
+    <h1 class="ppc-title" style="font-size:26px;">${linkedId ? "You're joining via invite link" : 'Enter the invite code'}</h1>
+    ${linkedId ? '' : `<input class="ppc-input" id="inCode" placeholder="paste the invite code" style="width:280px;">`}
+    <input class="ppc-input" id="inName" placeholder="Your name" maxlength="20">
+    <div class="ppc-error" id="joinErr"></div>
+    <div class="ppc-row">
+      <button class="ppc-btn" id="btnJoinGo">Join</button>
+      <button class="ppc-btn alt" id="btnBack">Back</button>
+    </div>
+    ${linkedId ? '' : '<div class="ppc-sub" style="font-size:11px;">Easiest way in is tapping the link your host sent — the code is only for backup.</div>'}
+  `;
+  document.getElementById('btnBack').onclick = ()=>{ state={screen:'landing'}; render(); };
+  document.getElementById('btnJoinGo').onclick = doJoin;
+}
+
+async function doJoin(){
+  const linkedId = hashGameId();
+  const codeInput = document.getElementById('inCode');
+  const code = linkedId || (codeInput ? codeInput.value.trim() : '');
+  const name = document.getElementById('inName').value.trim();
+  const errEl = document.getElementById('joinErr');
+  if(!code){ errEl.textContent = 'Enter the invite code from the host screen.'; return; }
+  if(!name){ errEl.textContent = 'Enter your name.'; return; }
+  errEl.textContent = '';
+  const meta = await getJSON(code, META_KEY, null);
+  if(!meta){ errEl.textContent = "No game found with that code — double check it, or ask your host to resend the link."; return; }
+  const playerId = genPlayerId();
+  await mergeWrite(code, PLAYERS_KEY, (cur)=>{ cur[playerId] = {name, score:0}; return cur; });
+  if(!linkedId) setHashGameId(code);
+  state = { screen:'playerLobby', code, isHost:false, playerId, currentIndex: meta.currentIndex, playerName:name };
+  render();
+  stopPolling();
+  pollTimer = setInterval(pollPlayer, 1000);
+}
+
+async function pollPlayer(){
+  const meta = await getJSON(state.code, META_KEY, null);
+  if(!meta) return;
+  const players = await getJSON(state.code, PLAYERS_KEY, {});
+  state.players = players;
+
+  if(meta.phase === 'lobby'){
+    if(state.screen!=='playerLobby'){ state.screen='playerLobby'; render(); }
+    return;
+  }
+  if(meta.phase === 'question'){
+    if(state.currentIndex !== meta.currentIndex || state.screen==='playerLobby' || state.screen==='playerLeaderboard' || state.screen==='playerReveal'){
+      state.currentIndex = meta.currentIndex;
+      state.questionStartedAt = meta.questionStartedAt;
+      state.myAnswer = null;
+      state.screen = 'playerQuestion';
+    }
+    if(state.screen==='playerQuestion') renderPlayerQuestion();
+    return;
+  }
+  if(meta.phase === 'reveal'){
+    state.currentIndex = meta.currentIndex;
+    if(state.screen!=='playerReveal'){ state.screen='playerReveal'; render(); }
+    return;
+  }
+  if(meta.phase === 'leaderboard'){
+    if(state.screen!=='playerLeaderboard'){ state.screen='playerLeaderboard'; render(); }
+    return;
+  }
+  if(meta.phase === 'end'){
+    stopPolling();
+    state.screen='playerEnd';
+    render();
+    return;
+  }
+}
+
+function renderPlayerLobby(){
+  ekgSpeed = 1;
+  root.innerHTML = `
+    <div class="ppc-spinner"></div>
+    <div class="ppc-sub">You're in, ${escapeHtml(state.playerName)}. Waiting for the host to start…</div>
+    <div class="ppc-code-label">Room ${state.code}</div>
+  `;
+}
+
+function renderPlayerQuestion(){
+  const q = QUESTIONS[state.currentIndex];
+  const remaining = TIME_LIMIT_MS - (Date.now() - state.questionStartedAt);
+  const secs = fmtTime(remaining);
+  ekgSpeed = secs<=5 ? 3 : 1;
+  const letters=['A','B','C','D'];
+  const classes=['a','b','c','d'];
+  root.innerHTML = `
+    <div class="ppc-progress">QUESTION ${state.currentIndex+1} / ${QUESTIONS.length}</div>
+    <div class="ppc-timer ${secs<=5?'low':''}">${secs}</div>
+    <div class="ppc-qtext">${escapeHtml(q.q)}</div>
+    <div class="ppc-options">
+      ${q.opts.map((o,i)=>`<button class="ppc-opt ${classes[i]}" data-i="${i}"><span class="ppc-opt-shape">${letters[i]}</span>${escapeHtml(o)}</button>`).join('')}
+    </div>
+  `;
+  root.querySelectorAll('.ppc-opt').forEach(btn=>{
+    btn.onclick = ()=>submitAnswer(parseInt(btn.getAttribute('data-i')));
+  });
+  if(!localTimerTick){
+    localTimerTick = setInterval(()=>{
+      if(state.screen==='playerQuestion') renderPlayerQuestion();
+    }, 250);
+  }
+}
+
+async function submitAnswer(choice){
+  if(state.screen!=='playerQuestion') return;
+  const ms = Date.now() - state.questionStartedAt;
+  state.myAnswer = choice;
+  await mergeWrite(state.code, answersKeyName(state.currentIndex), (cur)=>{
+    cur[state.playerId] = {choice, ms};
+    return cur;
+  });
+  state.screen = 'playerAnswered';
+  render();
+}
+
+function renderPlayerAnswered(){
+  ekgSpeed = 1;
+  root.innerHTML = `
+    <div class="ppc-spinner"></div>
+    <div class="ppc-sub">Answer locked in. Waiting for the rest of the room…</div>
+  `;
+}
+
+function renderPlayerReveal(){
+  ekgSpeed = 1;
+  const q = QUESTIONS[state.currentIndex];
+  const me = (state.players||{})[state.playerId] || {};
+  const wasCorrect = me.lastCorrect;
+  const pts = me.lastPts || 0;
+  root.innerHTML = `
+    <div class="ppc-result-badge ${wasCorrect?'correct':'wrong'}">${wasCorrect? '✓ Correct  +'+pts : (state.myAnswer==null ? '– No answer' : '✕ Not quite')}</div>
+    <div class="ppc-qtext" style="font-size:18px;">${escapeHtml(q.opts[q.correct])}</div>
+    <div class="ppc-rationale"><b>Why:</b> ${escapeHtml(q.why)}</div>
+    <div class="ppc-progress">Total score: ${me.score||0}</div>
+  `;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+if(hashGameId()){
+  state = {screen:'joinForm'};
+}
+render();
+})();
+</script>
